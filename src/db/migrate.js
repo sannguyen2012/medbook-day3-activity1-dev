@@ -54,6 +54,24 @@ async function migrate() {
       on appointments(slot_id)
       where status in ('booked', 'confirmed');
 
+    create table if not exists waiting_list_entries (
+      id serial primary key,
+      patient_id integer not null references patients(id),
+      doctor_id integer not null references doctors(id),
+      specialization_id integer not null references specializations(id),
+      preferred_date date not null,
+      priority varchar(20) not null default 'normal' check (priority in ('normal', 'medium', 'high')),
+      status varchar(20) not null default 'waiting' check (status in ('waiting', 'offered', 'fulfilled', 'cancelled', 'paused')),
+      decline_count integer not null default 0 check (decline_count >= 0),
+      replace_appointment_id integer references appointments(id),
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    );
+
+    create unique index if not exists one_active_waitlist_per_patient_doctor_date
+      on waiting_list_entries(patient_id, doctor_id, preferred_date)
+      where status in ('waiting', 'offered');
+
   `);
 }
 

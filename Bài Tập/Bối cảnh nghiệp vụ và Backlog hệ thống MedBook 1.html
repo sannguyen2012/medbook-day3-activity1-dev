@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo cáo phân tích yêu cầu — MedBook Dynamic Appointment Rescheduling &amp; Waiting List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/*
+ * tier 3 Utilitarian · Enterprise Healthcare IT & Business Analysis Report (Revised v2)
+ * hero arrangement: executive answer-first split (title + framing left, single emphasis KPI right) + static section jump-nav
+ * section order: Business Context & Problem Canvas -> Requirement Clarification Log (12/12 Answered) -> Atomic User Story Backlog (14 US) -> Testable Acceptance Criteria (3 core US, 13 AC) -> Requirement Review & Gap Analysis -> MoSCoW Prioritized Backlog -> Executive 5-Minute Presentation Summary Band
+ * fonts: IBM Plex Sans (headline, section heads, body) + IBM Plex Mono (table headers, IDs, technical entities, chart ticks)
+ * palette/theme: Crisp White (#FFFFFF) · Deep Navy Ink (#0B1526) · Clinical Cobalt Accent (#1D4ED8 / #1E40AF AAA) · Teal Accent (#0F766E / #0B5550 AAA) · Amber Risk (#B45309 / #853D06 AAA)
+ * image radius: 0px (inline SVG analytical charts & 4-node process flow only)
+ * emphasis moment: single hero numeral (7 / 14 MVP Must Have)
+ * signature element: full-bleed 5-pillar executive summary slide band at closing
+ * chart types: simple 2-track process flow SVG (Section 1) + horizontal severity/category bar chart (Section 5) + horizontal MoSCoW allocation chart (Section 6)
+ */
+
+:root {
+  --paper: #FFFFFF;
+  --band: #F4F6FA;
+  --ink: #0B1526;
+  --ink2: #24344D;
+  --mute: #42546E;
+  --hair: #CBD5E1;
+  --hair-strong: #94A3B8;
+  --accent: #1D4ED8;
+  --accent-text: #1E40AF;
+  --accent-2: #0F766E;
+  --accent-2-text: #0B5550;
+  --warn: #B45309;
+  --warn-text: #853D06;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 64px clamp(24px, 9.5vw, 112px) 88px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.sec {
+  margin-top: 68px;
+  padding-top: 32px;
+  border-top: 2px solid var(--ink);
+}
+
+.sec-sub {
+  margin-top: 36px;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(34px, 3.8vw, 48px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 0 0 14px 0;
+  font-size: clamp(23px, 2.3vw, 30px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+h3 {
+  margin: 24px 0 10px 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 14px 0;
+  color: var(--ink2);
+}
+
+.deck {
+  margin-top: 14px;
+  font-size: 17px;
+  line-height: 1.58;
+  color: var(--ink2);
+  max-width: 64ch;
+}
+
+.exec-thesis {
+  margin-top: 20px;
+  padding-left: 18px;
+  border-left: 3px solid var(--accent);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 66ch;
+}
+
+.mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.code-inline {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.hero {
+  align-items: end;
+}
+
+.hero-main {
+  grid-column: 1 / 9;
+}
+
+.hero-stat {
+  grid-column: 9 / 13;
+  border-left: 1px solid var(--hair);
+  padding-left: 24px;
+}
+
+.emphasis-num {
+  font-size: clamp(48px, 4.8vw, 66px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.emphasis-caption {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.toc-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 32px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.toc-nav a {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.toc-nav a:hover {
+  text-decoration: underline;
+}
+
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.metric-label {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.split-head {
+  grid-column: 1 / 5;
+}
+
+.split-body {
+  grid-column: 5 / 13;
+}
+
+.cols-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.canvas-ledger {
+  margin: 24px 0 0 0;
+  border-top: 1px solid var(--ink);
+}
+
+.canvas-row {
+  display: grid;
+  grid-template-columns: minmax(210px, 27%) 1fr;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hair);
+}
+
+.canvas-term {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.canvas-sub {
+  display: block;
+  margin-top: 3px;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.canvas-val {
+  color: var(--ink2);
+  font-size: 15px;
+}
+
+.canvas-val ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.canvas-val li {
+  margin-bottom: 6px;
+}
+
+.canvas-val li:last-child {
+  margin-bottom: 0;
+}
+
+.status-open {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--warn-text);
+  white-space: nowrap;
+}
+
+.status-ok {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-2-text);
+  white-space: nowrap;
+}
+
+.status-primary {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.status-muted {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+/* Open Tables (Exactly 3 in entire report) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.54;
+  color: var(--ink2);
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  padding: 11px 14px 11px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  vertical-align: bottom;
+}
+
+tbody td {
+  padding: 13px 14px 13px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+}
+
+tbody tr:hover td {
+  background: #F8FAFC;
+}
+
+td.col-id {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  width: 66px;
+}
+
+td.col-nowrap {
+  white-space: nowrap;
+}
+
+/* Atomic User Story Ledger (CSS Grid, 0 cards) */
+.actor-group {
+  margin-top: 32px;
+}
+
+.actor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.actor-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.actor-note {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.us-grid-head, .us-row {
+  display: grid;
+  grid-template-columns: 74px minmax(260px, 2.2fr) minmax(180px, 1.3fr) minmax(180px, 1.2fr);
+  gap: 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hair);
+  align-items: start;
+}
+
+.us-grid-head {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  padding: 8px 0;
+}
+
+.us-id {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.us-text {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.us-val, .us-gap {
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+/* Testable Acceptance Criteria Ledger (BDD Given-When-Then, CSS Grid) */
+.ac-block {
+  margin-top: 34px;
+}
+
+.ac-block-head {
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.ac-block-head h3 {
+  margin: 0 0 4px 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ac-story-quote {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.ac-head-row, .ac-row {
+  display: grid;
+  grid-template-columns: 76px 136px repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hair);
+  align-items: start;
+  font-size: 14px;
+}
+
+.ac-head-row {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  padding: 8px 0;
+}
+
+.ac-type {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ac-type-warn {
+  color: var(--warn-text);
+}
+
+.ac-type-ok {
+  color: var(--accent-2-text);
+}
+
+ul.clean-list, ol.clean-list {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink2);
+  font-size: 15px;
+}
+
+ul.clean-list li, ol.clean-list li {
+  margin-bottom: 8px;
+}
+
+figure {
+  margin: 28px 0 32px 0;
+  padding: 0;
+}
+
+.fig-title {
+  margin: 0 0 12px 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+blockquote.pull {
+  margin: 36px 0 0 0;
+  padding: 14px 0 14px 22px;
+  border-left: 3px solid var(--accent);
+  font-size: clamp(19px, 1.9vw, 24px);
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--ink);
+  max-width: 60ch;
+}
+
+blockquote.pull footer {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--mute);
+}
+
+.full-band {
+  margin-top: 72px;
+  margin-left: calc(-1 * clamp(24px, 9.5vw, 112px));
+  margin-right: calc(-1 * clamp(24px, 9.5vw, 112px));
+  padding: 56px clamp(24px, 9.5vw, 112px);
+  background: var(--band);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+.slide-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.slide-col {
+  padding-top: 14px;
+  border-top: 2px solid var(--accent);
+}
+
+.slide-col h3 {
+  margin: 0 0 10px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.slide-col ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: var(--ink2);
+}
+
+.slide-col li {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 1080px) {
+  .hero-main, .hero-stat, .split-head, .split-body {
+    grid-column: 1 / -1;
+  }
+  .hero-stat {
+    border-left: none;
+    border-top: 1px solid var(--hair);
+    padding-left: 0;
+    padding-top: 18px;
+  }
+  .metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .slide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .us-grid-head, .us-row {
+    grid-template-columns: 64px 1fr;
+  }
+  .ac-head-row, .ac-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .ac-head-row {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .cols-2, .canvas-row, .slide-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body {
+    padding: 24px 32px;
+    font-size: 13px;
+  }
+  .toc-nav {
+    display: none;
+  }
+  .sec {
+    page-break-before: auto;
+    margin-top: 36px;
+  }
+  .ac-row, .us-row, tr {
+    break-inside: avoid;
+  }
+  .full-band {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 24px;
+  }
+}
+</style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <header class="grid hero">
+    <div class="hero-main">
+      <h1>Báo cáo phân tích yêu cầu: Dynamic Appointment Rescheduling &amp; Waiting List Management trên MedBook</h1>
+      <p class="deck">
+        Hồ sơ đặc tả yêu cầu hoàn chỉnh cho Activity 1 (AI-Driven Requirement Discovery), được chốt quyết định đầy đủ trên 12 điểm làm rõ nghiệp vụ, 14 User Stories đơn mục tiêu và 13 kịch bản nghiệm thu kiểm thử được, đồng bộ 1:1 với bộ 6 tệp Markdown đầu vào cho Activity 2.
+      </p>
+      <p class="exec-thesis">
+        <strong>Trọng tâm triển khai:</strong> Toàn bộ 12 câu hỏi nghiệp vụ (<span class="mono">Q1–Q12</span>) đã được chốt quyết định rõ ràng — gồm cơ chế tạm giữ slot <span class="code-inline">reserved</span> (TTL 15 phút), gửi đề xuất tuần tự, lịch mới ở trạng thái <span class="code-inline">booked</span> chờ nhân viên xác nhận (BR#10) và cập nhật có phạm vi BR#6. Phiên bản MVP gồm <strong>7 User Stories mức Must Have</strong> và quy trình thủ công thay thế cho BR#4 trước khi tự động hóa thông báo bác sĩ ở giai đoạn kế tiếp.
+      </p>
+    </div>
+    <aside class="hero-stat">
+      <div class="emphasis-num">7 / 14</div>
+      <div class="emphasis-caption">
+        User Stories đơn mục tiêu được chốt mức <strong>Must Have</strong> cho MVP, với 12/12 quyết định nghiệp vụ đã hoàn tất và sẵn sàng chuyển sang thiết kế kiến trúc.
+      </div>
+    </aside>
+  </header>
+
+  <nav class="toc-nav" aria-label="Điều hướng báo cáo">
+    <a href="#business-context">1. Business Context &amp; Canvas</a>
+    <a href="#clarification-log">2. Clarification Log (12/12 Answered)</a>
+    <a href="#user-stories">3. User Story Backlog (14 US)</a>
+    <a href="#acceptance-criteria">4. Acceptance Criteria (13 AC)</a>
+    <a href="#requirement-review">5. Requirement Review &amp; Gaps</a>
+    <a href="#prioritization">6. MoSCoW Prioritized Backlog</a>
+    <a href="#presentation-summary">Slide tóm tắt 5 phút</a>
+  </nav>
+
+  <div class="metric-strip">
+    <div class="metric-item">
+      <span class="metric-val">12 BR · 6 bảng · 15 API</span>
+      <span class="metric-label">Hiện trạng nền tảng MedBook</span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-val">12 / 12 Answered</span>
+      <span class="metric-label">Toàn bộ Clarification Log đã chốt</span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-val">3 US · 13 AC kiểm thử</span>
+      <span class="metric-label">Given–When–Then định lượng, không mơ hồ</span>
+    </div>
+    <div class="metric-item">
+      <span class="metric-val">6 tệp .md đồng bộ</span>
+      <span class="metric-label">Sẵn sàng cho Context Engineering (Activity 2)</span>
+    </div>
+  </div>
+
+  <!-- PHẦN 1: BUSINESS CONTEXT & CANVAS -->
+  <section class="sec" id="business-context">
+    <div class="grid">
+      <div class="split-head">
+        <h2>Bối cảnh nghiệp vụ và Business Problem Canvas</h2>
+        <p class="measure">
+          Tổng hợp hiện trạng vận hành hệ thống MedBook và phạm vi bài toán cần giải quyết. Các điểm ban đầu chưa có trong tài liệu hiện trạng (phạm vi vai trò Admin, KPI định lượng, quy tắc đổi lịch) đã được chốt chính thức tại phần Clarification Log.
+        </p>
+      </div>
+      <div class="split-body">
+        <div class="cols-2">
+          <div>
+            <h3>Quy trình hiện tại và điểm nghẽn</h3>
+            <p>
+              Khi bệnh nhân hủy lịch (<span class="code-inline">appointment = cancelled</span>), slot lập tức quay về trạng thái <span class="code-inline">available</span> (BR#8). Trong giai đoạn cao điểm, nhân viên y tế phải rà soát danh sách chờ, so sánh hồ sơ, gọi điện từng bệnh nhân, xử lý phản hồi và đổi lịch thủ công — gây tốn thời gian, dễ sai sót và bỏ trống khung giờ khám.
+            </p>
+          </div>
+          <div>
+            <h3>Nền tảng kỹ thuật hiện hữu</h3>
+            <p>
+              MedBook sử dụng 6 bảng PostgreSQL (<span class="code-inline">patients</span>, <span class="code-inline">users</span>, <span class="code-inline">specializations</span>, <span class="code-inline">doctors</span>, <span class="code-inline">slots</span>, <span class="code-inline">appointments</span>) với chỉ mục duy nhất <span class="code-inline">one_active_appointment_per_slot</span> và 15 REST API. Hệ thống có 2 vai trò đăng nhập là <span class="code-inline">patient</span> và <span class="code-inline">staff</span> (BR#12); bác sĩ là thực thể dữ liệu, không đăng nhập.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <figure>
+      <p class="fig-title">Tự động hóa lọc ứng viên và phát đề xuất theo thời hạn 15 phút loại bỏ nút thắt gọi điện thủ công</p>
+      <svg viewBox="0 0 700 220" width="100%" role="img" aria-label="So sánh quy trình điều phối slot trống hiện tại (thủ công) và mục tiêu (tự động)">
+        <text x="0" y="28" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#42546E">Hiện tại (Thủ công)</text>
+        <rect x="0" y="42" width="140" height="44" rx="4" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+        <text x="70" y="69" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#0B1526">Hủy lịch / Slot trống</text>
+        <line x1="140" y1="64" x2="176" y2="64" stroke="#94A3B8" stroke-width="1.5"/>
+        <polygon points="176,59 186,64 176,69" fill="#94A3B8"/>
+
+        <rect x="186" y="42" width="176" height="44" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+        <text x="274" y="69" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#853D06">Rà soát &amp; so sánh thủ công</text>
+        <line x1="362" y1="64" x2="398" y2="64" stroke="#94A3B8" stroke-width="1.5"/>
+        <polygon points="398,59 408,64 398,69" fill="#94A3B8"/>
+
+        <rect x="408" y="42" width="144" height="44" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+        <text x="480" y="69" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#853D06">Gọi điện từng người</text>
+        <line x1="552" y1="64" x2="580" y2="64" stroke="#94A3B8" stroke-width="1.5"/>
+        <polygon points="580,59 590,64 580,69" fill="#94A3B8"/>
+
+        <rect x="590" y="42" width="110" height="44" rx="4" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+        <text x="645" y="69" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#0B1526">Cập nhật lịch</text>
+
+        <text x="0" y="132" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#1E40AF">Mục tiêu (Dynamic Rescheduling &amp; Waiting List)</text>
+        <rect x="0" y="146" width="140" height="44" rx="4" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+        <text x="70" y="173" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#0B1526">Slot trống → reserved</text>
+        <line x1="140" y1="168" x2="176" y2="168" stroke="#1D4ED8" stroke-width="1.5"/>
+        <polygon points="176,163 186,168 176,173" fill="#1D4ED8"/>
+
+        <rect x="186" y="146" width="176" height="44" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+        <text x="274" y="173" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#1E40AF">Lọc &amp; xếp hạng (Q1, Q5)</text>
+        <line x1="362" y1="168" x2="398" y2="168" stroke="#1D4ED8" stroke-width="1.5"/>
+        <polygon points="398,163 408,168 398,173" fill="#1D4ED8"/>
+
+        <rect x="408" y="146" width="144" height="44" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5"/>
+        <text x="480" y="173" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#1E40AF">Offer tuần tự (15 phút)</text>
+        <line x1="552" y1="168" x2="580" y2="168" stroke="#0F766E" stroke-width="1.5"/>
+        <polygon points="580,163 590,168 580,173" fill="#0F766E"/>
+
+        <rect x="590" y="146" width="110" height="44" rx="4" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+        <text x="645" y="173" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#0B5550">Booked → Confirm</text>
+      </svg>
+      <figcaption>So sánh luồng xử lý slot trống thủ công hiện tại và luồng tự động theo các quyết định Q1–Q12.</figcaption>
+    </figure>
+
+    <div class="canvas-ledger">
+      <div class="canvas-row">
+        <div class="canvas-term">Business Problem<span class="canvas-sub">Vấn đề nghiệp vụ hiện tại</span></div>
+        <div class="canvas-val">Trong giai đoạn cao điểm, lịch khám biến động liên tục do bệnh nhân hủy lịch, bác sĩ đổi lịch làm việc hoặc bệnh viện điều chỉnh kế hoạch. Việc rà soát danh sách chờ và gọi điện thủ công tốn thời gian, dẫn đến nhiều khung giờ bị bỏ trống dù vẫn còn bệnh nhân đang chờ khám.</div>
+      </div>
+      <div class="canvas-row">
+        <div class="canvas-term">Pain Points<span class="canvas-sub">Khó khăn chính của các bên</span></div>
+        <div class="canvas-val">
+          <ul>
+            <li><strong>Bệnh nhân:</strong> Thời gian chờ khám kéo dài, khó tiếp cận khung giờ mới trống và chất lượng dịch vụ thiếu ổn định.</li>
+            <li><strong>Nhân viên y tế (Medical Staff):</strong> Khối lượng công việc tăng cao do rà soát, so sánh, gọi điện và cập nhật lịch thủ công; dễ phát sinh sai sót.</li>
+            <li><strong>Bác sĩ &amp; Bệnh viện:</strong> Khung giờ khám bị lãng phí khi không kịp lấp chỗ sau các biến động lịch đột xuất.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="canvas-row">
+        <div class="canvas-term">Business Goal<span class="canvas-sub">Mục tiêu nghiệp vụ cần đạt</span></div>
+        <div class="canvas-val">Xây dựng chức năng <strong>Dynamic Appointment Rescheduling &amp; Waiting List Management</strong> nhằm tự động xác định bệnh nhân phù hợp, đề xuất khung giờ khám phù hợp, giảm thời gian điều phối, tăng tỷ lệ sử dụng lịch khám và cải thiện trải nghiệm bệnh nhân.</div>
+      </div>
+      <div class="canvas-row">
+        <div class="canvas-term">Stakeholders<span class="canvas-sub">Các bên liên quan</span></div>
+        <div class="canvas-val">Bệnh nhân (<span class="code-inline">patient</span>), Nhân viên y tế (<span class="code-inline">staff</span>), Bác sĩ (nhận thông báo lịch xác nhận theo BR#4) và Ban vận hành / Quản trị viên bệnh viện (phê duyệt KPI, phân quyền ở Release 2 theo Q2).</div>
+      </div>
+      <div class="canvas-row">
+        <div class="canvas-term">Expected Value<span class="canvas-sub">Giá trị kỳ vọng mang lại</span></div>
+        <div class="canvas-val">Nâng tỷ lệ lấp đầy slot hủy lên ≥ 70%, rút ngắn thời gian phát đề xuất xuống ≤ 2 phút, giảm ≥ 50% khối lượng điều phối thủ công cho nhân viên y tế và nâng cao sự hài lòng của bệnh nhân.</div>
+      </div>
+      <div class="canvas-row">
+        <div class="canvas-term">In Scope<span class="canvas-sub">Phạm vi thay đổi</span></div>
+        <div class="canvas-val">Quản lý danh sách chờ (tự đăng ký &amp; đăng ký tại quầy); gán mức độ khẩn cấp; tự động lọc, xếp hạng và phát đề xuất tuần tự kèm tạm giữ slot (<span class="code-inline">reserved</span>); tiếp nhận phản hồi (chấp nhận/từ chối/timeout); xác nhận lịch và giải phóng lịch cũ nguyên tử.</div>
+      </div>
+      <div class="canvas-row">
+        <div class="canvas-term">Out of Scope<span class="canvas-sub">Chưa xử lý trong Release 1</span></div>
+        <div class="canvas-val">Thay đổi cơ chế xác thực production, thanh toán viện phí, hồ sơ bệnh án điện tử (EMR), cổng đăng nhập riêng cho bác sĩ (BR#12) và phân hệ vai trò Admin/báo cáo BI động (lùi sang Release 2 theo Q2).</div>
+      </div>
+      <div class="canvas-row">
+        <div class="canvas-term">Constraints<span class="canvas-sub">Các ràng buộc bắt buộc</span></div>
+        <div class="canvas-val">
+          <ul>
+            <li>Tuân thủ BR#1–BR#12 hiện hành, kèm cập nhật có phạm vi cho BR#6 (cho phép bệnh nhân chấp nhận offer đổi lịch, giữ nguyên BR#10 về quyền xác nhận lịch của <span class="code-inline">staff</span> và BR#4 về thông báo bác sĩ).</li>
+            <li>Tương thích ngược với 6 bảng PostgreSQL, chỉ mục <span class="code-inline">one_active_appointment_per_slot</span> và 15 REST API hiện có.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="canvas-row">
+        <div class="canvas-term">Success Criteria<span class="canvas-sub">KPI định lượng (đã chốt tại Q11)</span></div>
+        <div class="canvas-val">Tỷ lệ lấp đầy slot hủy trong giờ cao điểm <strong>≥ 70%</strong>; thời gian trung bình từ lúc hủy lịch đến lúc phát đề xuất <strong>≤ 2 phút</strong>; giảm <strong>≥ 50%</strong> thời gian điều phối thủ công của nhân viên y tế.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHẦN 2: CLARIFICATION LOG (12/12 ANSWERED) -->
+  <section class="sec" id="clarification-log">
+    <h2>Bảng làm rõ yêu cầu nghiệp vụ (Requirement Clarification Log)</h2>
+    <p class="measure">
+      Toàn bộ 12 khoảng trống thông tin (<span class="mono">Q1–Q12</span>) đã được thảo luận và chốt quyết định với các stakeholder liên quan trước khi xây dựng User Stories và Acceptance Criteria, bảo đảm không còn điểm treo chặn giai đoạn thiết kế kiến trúc (Activity 2).
+    </p>
+
+    <!-- TABLE 1 of 3 -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Thông tin còn thiếu &amp; Tầm quan trọng</th>
+            <th>Câu hỏi làm rõ</th>
+            <th>Stakeholder</th>
+            <th>Câu trả lời / Quyết định đã chốt</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-id">Q1</td>
+            <td><strong>Quy tắc lựa chọn bệnh nhân:</strong> Quyết định thuật toán xếp hạng và tính công bằng.</td>
+            <td>Khi có slot trống, chọn bệnh nhân theo tiêu chí ưu tiên nào?</td>
+            <td>Medical Staff</td>
+            <td>Ưu tiên mức độ khẩn cấp (<span class="code-inline">high &gt; medium &gt; normal</span>), sau đó thời gian đăng ký sớm nhất (FIFO).</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q2</td>
+            <td><strong>Phân quyền actor (BR#12):</strong> Ảnh hưởng mô hình xác thực và bảng <span class="code-inline">users</span>.</td>
+            <td>Giữ 2 vai trò <span class="code-inline">patient/staff</span> hay bổ sung Admin/Doctor?</td>
+            <td>Admin / Product Owner</td>
+            <td>Giữ 2 vai trò <span class="code-inline">patient/staff</span> cho Release 1; vai trò <span class="code-inline">admin</span> lùi sang Release 2; bác sĩ không đăng nhập, nhận thông báo qua email/SMS.</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q3</td>
+            <td><strong>Trạng thái lịch sau phản hồi (BR#10):</strong> Quyết định luồng chuyển trạng thái <span class="code-inline">appointments</span>.</td>
+            <td>Khi bệnh nhân chấp nhận offer, lịch chuyển sang <span class="code-inline">booked</span> hay <span class="code-inline">confirmed</span>?</td>
+            <td>Medical Staff</td>
+            <td>Chuyển sang <span class="code-inline">booked</span> để giữ nguyên BR#10 (nhân viên thực hiện xác nhận <span class="code-inline">booked → confirmed</span>).</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q4</td>
+            <td><strong>Thời hạn phản hồi (Timeout):</strong> Tránh giữ slot quá lâu làm lãng phí khung giờ khám.</td>
+            <td>Thời hạn phản hồi là bao nhiêu phút và hết hạn xử lý thế nào?</td>
+            <td>Medical Staff</td>
+            <td><strong>15 phút</strong> mặc định (<strong>5 phút</strong> nếu giờ khám còn &lt; 2 giờ). Hết hạn hệ thống tự chuyển offer sang <span class="code-inline">expired</span> và phát offer cho người kế tiếp.</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q5</td>
+            <td><strong>Nhiều bệnh nhân ngang ưu tiên:</strong> Tránh xung đột đặt chỗ và bất công cho người ít dùng điện thoại.</td>
+            <td>Gửi offer tuần tự hay đồng loạt; trùng cả thời gian đăng ký thì xử lý ra sao?</td>
+            <td>Medical Staff / Admin</td>
+            <td>Gửi <strong>tuần tự từng người</strong>. Nếu trùng mức khẩn cấp và trùng mốc thời gian đến giây, phân định theo <span class="code-inline">waiting_list_id</span> tăng dần.</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q6</td>
+            <td><strong>Nhiều khung giờ cùng khả dụng:</strong> Ảnh hưởng logic khóa slot và trải nghiệm phản hồi.</td>
+            <td>Đề xuất 1 slot sớm nhất hay cho chọn trong nhiều slot cùng lúc?</td>
+            <td>Medical Staff / Patient Rep</td>
+            <td>Chỉ đề xuất <strong>01 khung giờ phù hợp sớm nhất</strong> khớp bác sĩ/chuyên khoa để giữ slot gọn và tăng tỷ lệ phản hồi nhanh.</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q7</td>
+            <td><strong>Tạm giữ slot (Hold/Reserved):</strong> Chặn đặt trùng từ <span class="code-inline">POST /appointments</span> khi chờ phản hồi.</td>
+            <td>Có tạm giữ slot khỏi danh sách <span class="code-inline">available</span> công khai khi đang gửi offer không?</td>
+            <td>Medical Staff / Tech Lead</td>
+            <td><strong>Có.</strong> Bổ sung trạng thái <span class="code-inline">reserved</span> (TTL 15/5 phút) cho bảng <span class="code-inline">slots</span>; tự động nhả về <span class="code-inline">available</span> khi hết ứng viên hoặc timeout.</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q8</td>
+            <td><strong>Kênh &amp; độ tin cậy thông báo:</strong> Đảm bảo bệnh nhân nhận được offer trước khi tính giờ timeout.</td>
+            <td>Gửi thông báo qua kênh nào và xử lý ra sao khi gửi thất bại?</td>
+            <td>Admin / Medical Staff</td>
+            <td>MVP dùng in-app kết hợp SMS/Email. Nếu gửi lỗi, retry tối đa 3 lần trong 2 phút; nếu vẫn lỗi thì đánh dấu <span class="code-inline">delivery_failed</span>, không tính timeout và báo <span class="code-inline">staff</span>.</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q9</td>
+            <td><strong>Lịch hẹn cũ &amp; bác sĩ đổi lịch:</strong> Đảm bảo BR#2 và giải phóng slot cũ không bị rò rỉ.</td>
+            <td>Nhận slot mới có tự hủy lịch cũ không; bệnh nhân bị ảnh hưởng do bác sĩ đổi lịch ưu tiên thế nào?</td>
+            <td>Medical Staff</td>
+            <td>Hủy lịch cũ (<span class="code-inline">cancelled</span>) và tạo lịch mới (<span class="code-inline">booked</span>) trong <strong>cùng 1 giao dịch nguyên tử</strong>. Nhóm bị ảnh hưởng do bác sĩ đổi lịch được gán mức <span class="code-inline">high</span>.</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q10</td>
+            <td><strong>Quyền riêng tư &amp; gán nhãn khẩn cấp:</strong> Bảo vệ thông tin y tế cá nhân và phân quyền thao tác.</td>
+            <td>Bệnh nhân có thấy thứ tự chờ không; ai được gán mức độ khẩn cấp?</td>
+            <td>Admin / Legal &amp; Compliance</td>
+            <td>Bệnh nhân chỉ thấy trạng thái chờ của chính mình (ẩn danh sách/thông tin người khác). Mức mặc định là <span class="code-inline">normal</span>; chỉ <span class="code-inline">staff</span> được xem và cập nhật lên <span class="code-inline">medium/high</span>.</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q11</td>
+            <td><strong>Tiêu chí đánh giá thành công (KPI):</strong> Cơ sở định lượng đo hiệu quả sau khi vận hành.</td>
+            <td>Ngưỡng KPI mục tiêu cho phiên bản mới là bao nhiêu?</td>
+            <td>Ban vận hành / Admin</td>
+            <td>Tỷ lệ lấp đầy slot hủy <strong>≥ 70%</strong>; thời gian phát đề xuất <strong>≤ 2 phút</strong>; giảm <strong>≥ 50%</strong> thời gian điều phối thủ công.</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+          <tr>
+            <td class="col-id">Q12</td>
+            <td><strong>Cập nhật có phạm vi BR#6:</strong> BR#6 quy định bệnh nhân chỉ được hủy lịch.</td>
+            <td>Bệnh nhân có được tự chấp nhận offer đổi lịch trên hệ thống không?</td>
+            <td>Medical Staff / Product Owner</td>
+            <td><strong>Có (cập nhật BR#6):</strong> Bệnh nhân không tự đổi lịch tùy tiện, nhưng được phép chấp nhận/từ chối offer đổi lịch hợp lệ; bước xác nhận vẫn do <span class="code-inline">staff</span> thực hiện (BR#10).</td>
+            <td class="col-nowrap"><span class="status-ok">Answered</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PHẦN 3: ATOMIC USER STORY BACKLOG (14 US) -->
+  <section class="sec" id="user-stories">
+    <h2>Danh mục User Stories đơn mục tiêu theo vai trò hệ thống</h2>
+    <p class="measure">
+      14 User Stories được thiết kế chặt chẽ theo nguyên tắc <strong>mỗi User Story chỉ mô tả một mục tiêu nghiệp vụ duy nhất</strong> để có thể ước lượng, phát triển và kiểm thử độc lập. Toàn bộ quy tắc nghiệp vụ tham chiếu trực tiếp đến các quyết định <span class="mono">Q1–Q12</span> đã phê duyệt.
+    </p>
+
+    <!-- Patient (5 US) -->
+    <div class="actor-group">
+      <div class="actor-heading">
+        <h3>Nhóm vai trò: Patient (Bệnh nhân)</h3>
+        <span class="actor-note">Vai trò hiện hữu (<span class="code-inline">role: patient</span>) · 5 User Stories</span>
+      </div>
+      <div class="us-grid-head">
+        <div>ID</div>
+        <div>User Story</div>
+        <div>Business Value</div>
+        <div>Quyết định liên quan</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-01</div>
+        <div class="us-text"><strong>Là</strong> Bệnh nhân, <strong>tôi muốn</strong> đăng ký vào danh sách chờ cho bác sĩ hoặc chuyên khoa mong muốn khi chưa có slot trống, <strong>để</strong> có cơ hội được khám sớm khi phát sinh lịch hủy.</div>
+        <div class="us-val">Tập trung hóa nhu cầu chờ khám vào hệ thống thay cho ghi chép rời rạc.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q1, Q10</span> (mức khẩn cấp mặc định <span class="code-inline">normal</span>).</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-02</div>
+        <div class="us-text"><strong>Là</strong> Bệnh nhân trong danh sách chờ, <strong>tôi muốn</strong> nhận thông báo đề xuất khung giờ khám sớm nhất phù hợp khi có slot mới mở, <strong>để</strong> nắm bắt cơ hội khám mà không phải liên tục kiểm tra hệ thống.</div>
+        <div class="us-val">Rút ngắn thời gian tiếp cận slot trống xuống ≤ 2 phút (Q11).</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q6, Q8</span> (đề xuất 1 slot sớm nhất qua in-app + SMS/Email).</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-03</div>
+        <div class="us-text"><strong>Là</strong> Bệnh nhân nhận được đề xuất khung giờ khám, <strong>tôi muốn</strong> phản hồi chấp nhận hoặc từ chối đề xuất trong thời hạn quy định, <strong>để</strong> giữ suất khám nhanh chóng hoặc nhường cho người kế tiếp.</div>
+        <div class="us-val">Loại bỏ khâu nhân viên gọi điện xác nhận thủ công, tăng tỷ lệ lấp đầy slot.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q3, Q4, Q7, Q9, Q12</span> (TTL 15/5 phút, tạo lịch <span class="code-inline">booked</span>, hủy lịch cũ nguyên tử).</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-04</div>
+        <div class="us-text"><strong>Là</strong> Bệnh nhân, <strong>tôi muốn</strong> xem trạng thái yêu cầu chờ của chính mình trên hệ thống, <strong>để</strong> nắm rõ tiến trình xử lý mà vẫn bảo đảm quyền riêng tư dữ liệu.</div>
+        <div class="us-val">Nâng cao tính minh bạch và trải nghiệm người bệnh.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q10</span> (chỉ hiển thị trạng thái cá nhân, ẩn dữ liệu người khác).</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-05</div>
+        <div class="us-text"><strong>Là</strong> Bệnh nhân, <strong>tôi muốn</strong> hủy đăng ký danh sách chờ của chính mình khi không còn nhu cầu, <strong>để</strong> tránh nhận thông báo đề xuất không cần thiết.</div>
+        <div class="us-val">Giữ danh sách chờ sạch, giảm tỷ lệ offer bị từ chối hoặc hết hạn.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">BR#9</span> (bệnh nhân chỉ thao tác trên yêu cầu của chính mình).</div>
+      </div>
+    </div>
+
+    <!-- Medical Staff (6 US) -->
+    <div class="actor-group">
+      <div class="actor-heading">
+        <h3>Nhóm vai trò: Medical Staff (Nhân viên y tế)</h3>
+        <span class="actor-note">Vai trò hiện hữu (<span class="code-inline">role: staff</span>) · 6 User Stories</span>
+      </div>
+      <div class="us-grid-head">
+        <div>ID</div>
+        <div>User Story</div>
+        <div>Business Value</div>
+        <div>Quyết định liên quan</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-06</div>
+        <div class="us-text"><strong>Là</strong> Nhân viên y tế, <strong>tôi muốn</strong> xem danh sách bệnh nhân phù hợp do hệ thống tự động lọc và xếp hạng mỗi khi có slot trống, <strong>để</strong> không phải rà soát và so sánh từng hồ sơ thủ công.</div>
+        <div class="us-val">Giảm ≥ 50% thời gian điều phối và hạn chế sai sót trong giờ cao điểm.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q1, Q5</span> (khẩn cấp → FIFO → <span class="code-inline">waiting_list_id</span> tăng dần).</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-07</div>
+        <div class="us-text"><strong>Là</strong> Nhân viên y tế, <strong>tôi muốn</strong> thêm bệnh nhân đăng ký qua quầy hoặc điện thoại vào danh sách chờ, <strong>để</strong> bệnh nhân không dùng ứng dụng vẫn được điều phối công bằng.</div>
+        <div class="us-val">Đảm bảo độ phủ dữ liệu chờ cho toàn bộ nhóm bệnh nhân thực tế.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q1, Q10</span> (tận dụng bảng <span class="code-inline">patients</span> hiện có).</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-08</div>
+        <div class="us-text"><strong>Là</strong> Nhân viên y tế, <strong>tôi muốn</strong> cập nhật mức độ khẩn cấp (<span class="code-inline">normal/medium/high</span>) cho hồ sơ trong danh sách chờ, <strong>để</strong> ca bệnh cần khám gấp được ưu tiên đúng quy tắc chuyên môn.</div>
+        <div class="us-val">Điều kiện bắt buộc để tiêu chí ưu tiên khẩn cấp (Q1) vận hành chính xác.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q1, Q10</span> (chỉ <span class="code-inline">staff</span> có quyền phân loại khẩn cấp).</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-09</div>
+        <div class="us-text"><strong>Là</strong> Nhân viên y tế, <strong>tôi muốn</strong> theo dõi trạng thái các đề xuất đã phát (chờ phản hồi, chấp nhận, từ chối, hết hạn, lỗi gửi thông báo), <strong>để</strong> kịp thời xử lý ngoại lệ khi kênh thông báo gặp sự cố.</div>
+        <div class="us-val">Đảm bảo không bỏ sót slot trống khi phát sinh lỗi gửi thông báo (Q8).</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q4, Q8</span> (cảnh báo trạng thái <span class="code-inline">delivery_failed</span>).</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-10</div>
+        <div class="us-text"><strong>Là</strong> Nhân viên y tế, <strong>tôi muốn</strong> xác nhận lịch khám (<span class="code-inline">booked → confirmed</span>) được tạo từ đề xuất đổi lịch, <strong>để</strong> hoàn tất điều phối theo đúng quy trình kiểm soát của bệnh viện.</div>
+        <div class="us-val">Tuân thủ BR#10, tái sử dụng trực tiếp API <span class="code-inline">POST /appointments/:id/confirm</span>.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q3, BR#10</span>.</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-11</div>
+        <div class="us-text"><strong>Là</strong> Nhân viên y tế, <strong>tôi muốn</strong> ghi nhận sự kiện bác sĩ thay đổi lịch làm việc để hệ thống tự động đưa các bệnh nhân bị ảnh hưởng vào danh sách chờ mức <span class="code-inline">high</span>, <strong>để</strong> sắp xếp lại lịch khám kịp thời.</div>
+        <div class="us-val">Giải quyết triệt để nguyên nhân biến động lịch từ phía bác sĩ và bệnh viện.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q9</span> (gán mức ưu tiên <span class="code-inline">high</span> cho nhóm bị ảnh hưởng).</div>
+      </div>
+    </div>
+
+    <!-- Doctor (1 US) -->
+    <div class="actor-group">
+      <div class="actor-heading">
+        <h3>Nhóm vai trò: Doctor (Bác sĩ)</h3>
+        <span class="actor-note">Không đăng nhập (BR#12, Q2) — nhận thông báo qua kênh ngoài · 1 User Story</span>
+      </div>
+      <div class="us-grid-head">
+        <div>ID</div>
+        <div>User Story</div>
+        <div>Business Value</div>
+        <div>Quyết định liên quan</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-12</div>
+        <div class="us-text"><strong>Là</strong> Bác sĩ, <strong>tôi muốn</strong> nhận thông báo tự động qua email/SMS mỗi khi lịch khám mới từ danh sách chờ của mình được xác nhận (<span class="code-inline">confirmed</span>), <strong>để</strong> kịp thời chuẩn bị khám mà không cần đăng nhập hệ thống.</div>
+        <div class="us-val">Tự động hóa tuân thủ BR#4, giảm công việc báo tin thủ công của nhân viên.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q2, Q8, BR#4</span> (trong MVP áp dụng quy trình báo tin thủ công thay thế).</div>
+      </div>
+    </div>
+
+    <!-- System Administrator (2 US) -->
+    <div class="actor-group">
+      <div class="actor-heading">
+        <h3>Nhóm vai trò: System Administrator (Quản trị viên — Release 2)</h3>
+        <span class="actor-note">Tách vai trò ở Release 2 theo Q2 · 2 User Stories</span>
+      </div>
+      <div class="us-grid-head">
+        <div>ID</div>
+        <div>User Story</div>
+        <div>Business Value</div>
+        <div>Quyết định liên quan</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-13</div>
+        <div class="us-text"><strong>Là</strong> Quản trị viên, <strong>tôi muốn</strong> cấu hình tham số điều phối (thời hạn timeout mặc định/gấp, số lần từ chối tối đa) trên giao diện quản trị, <strong>để</strong> linh hoạt điều chỉnh theo mùa cao điểm mà không cần sửa mã nguồn.</div>
+        <div class="us-val">Tăng tính linh hoạt vận hành lâu dài cho bệnh viện.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q2, Q4</span> (Release 1 dùng tham số tĩnh 15 phút / 5 phút).</div>
+      </div>
+      <div class="us-row">
+        <div class="us-id">US-14</div>
+        <div class="us-text"><strong>Là</strong> Quản trị viên, <strong>tôi muốn</strong> xem báo cáo thống kê tỷ lệ lấp đầy slot hủy và thời gian điều phối trung bình theo khoảng thời gian, <strong>để</strong> đánh giá mức độ đạt KPI của hệ thống.</div>
+        <div class="us-val">Đo lường định lượng trực tiếp các chỉ số KPI đã chốt tại Q11.</div>
+        <div class="us-gap">Áp dụng <span class="status-ok">Q2, Q11</span> (Release 1 trích xuất báo cáo định kỳ từ DB).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHẦN 4: TESTABLE ACCEPTANCE CRITERIA -->
+  <section class="sec" id="acceptance-criteria">
+    <h2>Tiêu chí nghiệm thu kiểm thử được (Acceptance Criteria) cho 3 US cốt lõi</h2>
+    <p class="measure">
+      Đặc tả 13 kịch bản <strong>Given – When – Then</strong> cho 03 User Stories xương sống của luồng MVP (<span class="mono">US-01</span>, <span class="mono">US-06</span>, <span class="mono">US-03</span>). Mọi mệnh đề <strong>Then</strong> đều định lượng, có mã trạng thái/HTTP cụ thể và không còn điều kiện treo, cho phép QA viết test case tự động trực tiếp.
+    </p>
+
+    <!-- US-01 -->
+    <div class="ac-block">
+      <div class="ac-block-head">
+        <h3>User Story ID: US-01 — Bệnh nhân đăng ký vào danh sách chờ</h3>
+        <p class="ac-story-quote">Là Bệnh nhân, tôi muốn đăng ký vào danh sách chờ cho bác sĩ hoặc chuyên khoa mong muốn khi chưa có slot trống, để có cơ hội được khám sớm khi phát sinh lịch hủy.</p>
+      </div>
+      <div class="ac-head-row">
+        <div>AC ID</div>
+        <div>Loại tình huống</div>
+        <div>Given</div>
+        <div>When</div>
+        <div>Then</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-01.1</div>
+        <div class="ac-type ac-type-ok">Happy Path</div>
+        <div>Bệnh nhân đã đăng nhập (<span class="code-inline">role: patient</span>) và bác sĩ/chuyên khoa mong muốn không còn slot <span class="code-inline">available</span> trong ngày khám hợp lệ (≥ ngày hiện tại).</div>
+        <div>Bệnh nhân gửi yêu cầu đăng ký danh sách chờ với bác sĩ/chuyên khoa và ngày khám hợp lệ.</div>
+        <div>Hệ thống tạo bản ghi chờ với <span class="code-inline">priority = "normal"</span> (Q10), <span class="code-inline">status = "waiting"</span>, lưu <span class="code-inline">created_at</span>, trả mã <strong>HTTP 201</strong> và hiển thị xác nhận đăng ký thành công.</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-01.2</div>
+        <div class="ac-type">Alternative</div>
+        <div>Bác sĩ và ngày khám bệnh nhân chọn thực tế vẫn còn ít nhất 01 slot đang ở trạng thái <span class="code-inline">available</span>.</div>
+        <div>Bệnh nhân gửi yêu cầu đăng ký vào danh sách chờ cho bác sĩ và ngày đó.</div>
+        <div>Hệ thống không tạo bản ghi chờ, trả về danh sách các slot <span class="code-inline">available</span> hiện có và điều hướng bệnh nhân sang luồng đặt lịch trực tiếp (<span class="code-inline">POST /appointments</span>).</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-01.3</div>
+        <div class="ac-type ac-type-warn">Exception</div>
+        <div>Bệnh nhân đã đăng nhập và gửi biểu mẫu đăng ký danh sách chờ.</div>
+        <div>Ngày khám nằm trong quá khứ, thiếu ID bác sĩ/chuyên khoa, hoặc bệnh nhân đã có yêu cầu <span class="code-inline">waiting</span> trùng bác sĩ và ngày khám.</div>
+        <div>Hệ thống từ chối tạo bản ghi, trả mã <strong>HTTP 400</strong> (dữ liệu không hợp lệ) hoặc <strong>HTTP 409</strong> (trùng đăng ký chờ) kèm thông báo lỗi cụ thể.</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-01.4</div>
+        <div class="ac-type ac-type-warn">Conflict</div>
+        <div>Bệnh nhân đã có lịch hẹn hoạt động (<span class="code-inline">booked/confirmed</span>) vào đúng khung giờ duy nhất trong ngày của bác sĩ đó (BR#2), hoặc đăng ký chờ slot sớm hơn lịch hiện tại (Q9).</div>
+        <div>Bệnh nhân gửi yêu cầu đăng ký danh sách chờ.</div>
+        <div>Nếu trùng giờ với lịch đang hoạt động, hệ thống từ chối với <strong>HTTP 409</strong> theo BR#2; nếu đăng ký chờ ngày/khung giờ sớm hơn lịch hiện có, hệ thống cho phép lưu và gắn cờ <span class="code-inline">replace_appointment_id</span> (Q9).</div>
+      </div>
+    </div>
+
+    <!-- US-06 -->
+    <div class="ac-block">
+      <div class="ac-block-head">
+        <h3>User Story ID: US-06 — Tự động lọc &amp; xếp hạng ứng viên khi phát sinh slot trống</h3>
+        <p class="ac-story-quote">Là Nhân viên y tế, tôi muốn xem danh sách bệnh nhân phù hợp do hệ thống tự động lọc và xếp hạng mỗi khi có slot trống, để không phải rà soát và so sánh từng hồ sơ thủ công.</p>
+      </div>
+      <div class="ac-head-row">
+        <div>AC ID</div>
+        <div>Loại tình huống</div>
+        <div>Given</div>
+        <div>When</div>
+        <div>Then</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-06.1</div>
+        <div class="ac-type ac-type-ok">Happy Path</div>
+        <div>Một lịch hẹn bị hủy (<span class="code-inline">cancelled</span>) phát sinh slot trống X; danh sách chờ có nhiều bệnh nhân <span class="code-inline">waiting</span> khớp bác sĩ/chuyên khoa và không có lịch trùng giờ với slot X (BR#2).</div>
+        <div>Hệ thống thực hiện lọc ứng viên cho slot X (trong ≤ 2 phút theo Q11) và nhân viên (<span class="code-inline">staff</span>) xem danh sách đề xuất.</div>
+        <div>Hệ thống trả về danh sách ứng viên sắp xếp đúng thứ tự: <span class="code-inline">priority (high &gt; medium &gt; normal)</span> → <span class="code-inline">created_at ASC</span> → <span class="code-inline">waiting_list_id ASC</span> (Q1, Q5), chuyển slot X sang <span class="code-inline">reserved</span> (Q7) và phát offer cho ứng viên đầu tiên.</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-06.2</div>
+        <div class="ac-type">Alternative</div>
+        <div>Slot X vừa trở nên trống nhưng không có bản ghi <span class="code-inline">waiting</span> nào khớp bác sĩ/chuyên khoa, hoặc mọi ứng viên đều trùng giờ với lịch hẹn hiện có (BR#2).</div>
+        <div>Hệ thống chạy quy trình lọc danh sách chờ cho slot X.</div>
+        <div>Hệ thống giữ nguyên <span class="code-inline">slots.status = "available"</span> để mở đặt lịch công khai và hiển thị trạng thái "Không có ứng viên phù hợp" trên màn hình nhân viên.</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-06.3</div>
+        <div class="ac-type ac-type-warn">Exception</div>
+        <div>Hai bệnh nhân A và B có cùng <span class="code-inline">priority = "high"</span> và cùng mốc <span class="code-inline">created_at</span> đến mức giây, trong đó <span class="code-inline">waiting_list_id</span> của A nhỏ hơn B.</div>
+        <div>Hệ thống xếp hạng ứng viên và phát đề xuất cho slot X.</div>
+        <div>Hệ thống xếp A đứng trước B theo luật phân định <span class="code-inline">waiting_list_id ASC</span> (Q5) và chỉ phát 01 offer tuần tự cho A; B giữ trạng thái <span class="code-inline">waiting</span> làm ứng viên dự phòng kế tiếp.</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-06.4</div>
+        <div class="ac-type ac-type-warn">Conflict</div>
+        <div>Slot X đã bị nhân viên đánh dấu bận hoặc đã có bệnh nhân khác đặt thành công (<span class="code-inline">status = "booked"</span>) trước khi lệnh phát offer được thực thi.</div>
+        <div>Hệ thống hoặc nhân viên thực hiện khóa slot X để phát đề xuất.</div>
+        <div>Hệ thống hủy thao tác khóa slot, trả mã <strong>HTTP 409 Conflict</strong> (tuân thủ BR#7), không tạo offer nào và cập nhật lại trạng thái slot mới nhất trên giao diện.</div>
+      </div>
+    </div>
+
+    <!-- US-03 -->
+    <div class="ac-block">
+      <div class="ac-block-head">
+        <h3>User Story ID: US-03 — Bệnh nhân phản hồi đề xuất khung giờ khám</h3>
+        <p class="ac-story-quote">Là Bệnh nhân nhận được đề xuất khung giờ khám, tôi muốn phản hồi chấp nhận hoặc từ chối đề xuất trong thời hạn quy định, để giữ suất khám nhanh chóng hoặc nhường cho người kế tiếp.</p>
+      </div>
+      <div class="ac-head-row">
+        <div>AC ID</div>
+        <div>Loại tình huống</div>
+        <div>Given</div>
+        <div>When</div>
+        <div>Then</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-03.1</div>
+        <div class="ac-type ac-type-ok">Happy Path</div>
+        <div>Bệnh nhân có offer <span class="code-inline">pending</span> còn hạn cho slot X (<span class="code-inline">status = "reserved"</span>), không trùng giờ khám (BR#2) và slot X chưa có lịch hẹn hoạt động nào (BR#3).</div>
+        <div>Bệnh nhân gửi thao tác <strong>Chấp nhận</strong> trước thời điểm hết hạn.</div>
+        <div>Trong 1 transaction nguyên tử: hệ thống tạo lịch hẹn mới với <span class="code-inline">status = "booked"</span> (Q3, BR#10), chuyển <span class="code-inline">slots.status = "booked"</span> (BR#8), chuyển offer sang <span class="code-inline">accepted</span>, đóng mục chờ sang <span class="code-inline">fulfilled</span>; nếu có <span class="code-inline">replace_appointment_id</span> thì đồng thời chuyển lịch cũ sang <span class="code-inline">cancelled</span> và trả slot cũ về <span class="code-inline">available</span> (Q9).</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-03.2</div>
+        <div class="ac-type">Alternative (Từ chối)</div>
+        <div>Bệnh nhân có offer <span class="code-inline">pending</span> còn hạn cho slot X (<span class="code-inline">status = "reserved"</span>).</div>
+        <div>Bệnh nhân chọn <strong>Từ chối</strong> đề xuất.</div>
+        <div>Hệ thống chuyển <span class="code-inline">offer.status = "declined"</span>, tăng bộ đếm từ chối của bệnh nhân thêm 1 (nếu &lt; 3 giữ trạng thái <span class="code-inline">waiting</span>; nếu = 3 chuyển <span class="code-inline">paused</span>) và tự động phát offer cho ứng viên kế tiếp trong ≤ 2 phút (hoặc trả slot X về <span class="code-inline">available</span> nếu hết ứng viên).</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-03.3</div>
+        <div class="ac-type ac-type-warn">Timeout</div>
+        <div>Offer cho slot X đã gửi thành công (Q8) và đã quá đúng <strong>15 phút</strong> (hoặc <strong>5 phút</strong> nếu giờ khám còn &lt; 2 giờ theo Q4) mà bệnh nhân chưa phản hồi.</div>
+        <div>Tác vụ kiểm tra hết hạn (scheduler) chạy đến mốc hết hạn của offer.</div>
+        <div>Hệ thống chuyển <span class="code-inline">offer.status = "expired"</span>, vô hiệu hóa thao tác chấp nhận của bệnh nhân này và tự động phát offer cho ứng viên kế tiếp (hoặc trả slot X về <span class="code-inline">available</span> nếu không còn ứng viên).</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-03.4</div>
+        <div class="ac-type ac-type-warn">Conflict (Slot hết)</div>
+        <div>Bệnh nhân gửi thao tác chấp nhận offer cho slot X, nhưng tại thời điểm commit DB thì slot X đã chuyển sang <span class="code-inline">booked</span> hoặc bị khóa bởi lịch hẹn hoạt động khác.</div>
+        <div>Hệ thống thực thi transaction tạo lịch hẹn cho bệnh nhân.</div>
+        <div>Hệ thống rollback transaction, trả mã <strong>HTTP 409 Conflict</strong> (BR#7 và <span class="code-inline">one_active_appointment_per_slot</span>), hiển thị "Khung giờ khám không còn khả dụng" và giữ nguyên vị trí <span class="code-inline">waiting</span> của bệnh nhân.</div>
+      </div>
+      <div class="ac-row">
+        <div class="us-id">AC-03.5</div>
+        <div class="ac-type ac-type-warn">Exception</div>
+        <div>Offer đã ở trạng thái <span class="code-inline">expired/declined/accepted</span>, hoặc tài khoản gửi yêu cầu không phải chủ sở hữu của offer (BR#9).</div>
+        <div>Người dùng gửi yêu cầu chấp nhận hoặc từ chối offer qua giao diện/API.</div>
+        <div>Hệ thống từ chối xử lý, trả mã <strong>HTTP 403 Forbidden</strong> (sai chủ sở hữu) hoặc <strong>HTTP 410 Gone</strong> (offer đã hết hạn/đóng), giữ nguyên trạng thái <span class="code-inline">slots</span> và <span class="code-inline">appointments</span>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHẦN 5: REQUIREMENT REVIEW & GAP ANALYSIS -->
+  <section class="sec" id="requirement-review">
+    <h2>Rà soát gói yêu cầu và phân tích khoảng trống hệ thống</h2>
+    <p class="measure">
+      Đối chiếu toàn bộ gói yêu cầu với 12 Business Rules, 6 bảng PostgreSQL và 15 REST API hiện có của MedBook. Toàn bộ 10 vấn đề phát hiện — bao gồm cả cam kết vận hành KPI (<span class="mono">R-08</span>) và SLA/Audit Log (<span class="mono">R-09</span>) — đều được đánh dấu bắt buộc Human/Stakeholder phê duyệt (<span class="mono">☑</span>) và gắn phương án xử lý cụ thể cho Activity 2.
+    </p>
+
+    <figure>
+      <p class="fig-title">10/10 vấn đề phát hiện (4 High, 6 Medium) đều yêu cầu Stakeholder phê duyệt và đã gắn hướng xử lý cho Activity 2</p>
+      <svg viewBox="0 0 680 390" width="100%" role="img" aria-label="Biểu đồ phân bổ 10 vấn đề trong Requirement Review theo nhóm và mức độ ảnh hưởng">
+        <line x1="230" y1="44" x2="620" y2="44" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="230" y1="324" x2="620" y2="324" stroke="#0B1526" stroke-width="1.5"/>
+        <line x1="230" y1="44" x2="230" y2="324" stroke="#0B1526" stroke-width="1"/>
+        <line x1="327.5" y1="44" x2="327.5" y2="324" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="425" y1="44" x2="425" y2="324" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="522.5" y1="44" x2="522.5" y2="324" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="620" y1="44" x2="620" y2="324" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+
+        <rect x="230" y="14" width="14" height="14" fill="#B45309"/>
+        <text x="252" y="26" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0B1526">Mức độ High (4)</text>
+        <rect x="396" y="14" width="14" height="14" fill="#1D4ED8"/>
+        <text x="418" y="26" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0B1526">Mức độ Medium (6)</text>
+
+        <text x="218" y="88" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500" fill="#0B1526">Xung đột Business Rules</text>
+        <rect x="230" y="68" width="195" height="28" fill="#B45309"/>
+        <text x="435" y="87" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#853D06">2 High (R-01, R-02)</text>
+
+        <text x="218" y="144" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500" fill="#0B1526">Tương thích DB / API</text>
+        <rect x="230" y="124" width="97.5" height="28" fill="#B45309"/>
+        <rect x="327.5" y="124" width="97.5" height="28" fill="#1D4ED8"/>
+        <text x="435" y="143" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0B1526">1 High, 1 Med (R-03, R-04)</text>
+
+        <text x="218" y="200" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500" fill="#0B1526">Edge Cases &amp; Concurrency</text>
+        <rect x="230" y="180" width="97.5" height="28" fill="#B45309"/>
+        <rect x="327.5" y="180" width="97.5" height="28" fill="#1D4ED8"/>
+        <text x="435" y="199" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#0B1526">1 High, 1 Med (R-05, R-06)</text>
+
+        <text x="218" y="256" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500" fill="#0B1526">Thiếu &amp; Mơ hồ yêu cầu</text>
+        <rect x="230" y="236" width="195" height="28" fill="#1D4ED8"/>
+        <text x="435" y="255" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#1E40AF">2 Med (R-07, R-08)</text>
+
+        <text x="218" y="312" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500" fill="#0B1526">NFR, Privacy &amp; Fairness</text>
+        <rect x="230" y="292" width="195" height="28" fill="#1D4ED8"/>
+        <text x="435" y="311" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#1E40AF">2 Med (R-09, R-10)</text>
+
+        <text x="230" y="348" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">0</text>
+        <text x="327.5" y="348" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">1</text>
+        <text x="425" y="348" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">2</text>
+        <text x="522.5" y="348" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">3</text>
+        <text x="620" y="348" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">4</text>
+        <text x="425" y="376" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#42546E">Số lượng vấn đề phát hiện trong Requirement Review Report (tổng 10 mục)</text>
+      </svg>
+      <figcaption>Đơn vị: số lượng vấn đề (R-01 đến R-10) phân loại theo mức độ ảnh hưởng đến thiết kế hệ thống.</figcaption>
+    </figure>
+
+    <!-- TABLE 2 of 3 -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Loại vấn đề</th>
+            <th>Mô tả &amp; Tác động</th>
+            <th>Mức độ ảnh hưởng</th>
+            <th>Phương án xử lý đã chốt</th>
+            <th>Human cần quyết định</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-id">R-01</td>
+            <td class="col-nowrap">Conflict</td>
+            <td><strong>Xung đột BR#6 &amp; BR#10 với luồng đổi lịch:</strong> BR#6 chỉ cho bệnh nhân hủy lịch; BR#10 chỉ cho nhân viên xác nhận lịch (<span class="code-inline">booked → confirmed</span>).</td>
+            <td class="col-nowrap"><span class="status-open">High</span></td>
+            <td>Áp dụng Q3 &amp; Q12: mở rộng BR#6 riêng cho thao tác chấp nhận offer hợp lệ; giữ nguyên BR#10 để nhân viên xác nhận lịch.</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+          <tr>
+            <td class="col-id">R-02</td>
+            <td class="col-nowrap">Conflict</td>
+            <td><strong>Mâu thuẫn Actor (Admin &amp; Doctor) với BR#12:</strong> Bảng <span class="code-inline">users</span> hiện chỉ hỗ trợ <span class="code-inline">patient/staff</span>.</td>
+            <td class="col-nowrap"><span class="status-open">High</span></td>
+            <td>Áp dụng Q2: giữ nguyên 2 vai trò trong Release 1; lùi <span class="code-inline">admin</span> sang Release 2; thông báo bác sĩ không yêu cầu đăng nhập.</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+          <tr>
+            <td class="col-id">R-03</td>
+            <td class="col-nowrap">Compatibility</td>
+            <td><strong>Thiếu cơ chế tạm giữ slot trong bảng <span class="code-inline">slots</span>:</strong> Chỉ có 2 trạng thái <span class="code-inline">available/booked</span> nên dễ bị đặt mất trong lúc chờ phản hồi offer.</td>
+            <td class="col-nowrap"><span class="status-open">High</span></td>
+            <td>Áp dụng Q7: mở rộng trạng thái <span class="code-inline">reserved</span> có TTL (15/5 phút) kèm cơ chế tự động giải phóng khi hết hạn.</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+          <tr>
+            <td class="col-id">R-04</td>
+            <td class="col-nowrap">Compatibility</td>
+            <td><strong>Thiếu bảng &amp; API mở rộng:</strong> 15 API và 6 bảng hiện hành chưa có <span class="code-inline">waiting_list</span>, <span class="code-inline">offers</span>, <span class="code-inline">notifications</span> và API đổi lịch nguyên tử.</td>
+            <td class="col-nowrap"><span class="status-primary">Medium</span></td>
+            <td>Đưa danh mục bảng và API mở rộng vào tài liệu đầu vào <span class="code-inline">RequirementReview.md</span> cho bước Impact Analysis (Activity 2).</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+          <tr>
+            <td class="col-id">R-05</td>
+            <td class="col-nowrap">Edge Case</td>
+            <td><strong>Race condition &amp; đồng thời khi phản hồi offer:</strong> Chấp nhận đồng thời, chấp nhận ngay thời điểm hết hạn, hoặc gửi thông báo lỗi nhưng vẫn đếm timeout.</td>
+            <td class="col-nowrap"><span class="status-open">High</span></td>
+            <td>Áp dụng Q4, Q5, Q8: gửi offer tuần tự, khóa mức hàng/transaction với <span class="code-inline">one_active_appointment_per_slot</span>, chỉ đếm timeout khi gửi thành công.</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+          <tr>
+            <td class="col-id">R-06</td>
+            <td class="col-nowrap">Edge Case</td>
+            <td><strong>Hủy lịch cũ khi đổi slot &amp; bác sĩ đổi lịch đột xuất:</strong> Hủy không đồng bộ sẽ vi phạm BR#2 hoặc bỏ sót slot trống dây chuyền.</td>
+            <td class="col-nowrap"><span class="status-primary">Medium</span></td>
+            <td>Áp dụng Q9: hủy lịch cũ và tạo lịch mới trong 1 transaction nguyên tử; gán mức <span class="code-inline">high</span> cho bệnh nhân bị ảnh hưởng do bác sĩ đổi lịch.</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+          <tr>
+            <td class="col-id">R-07</td>
+            <td class="col-nowrap">Missing</td>
+            <td><strong>Thang đo "mức độ khẩn cấp" và giới hạn từ chối:</strong> Cần định nghĩa rõ để QA kiểm thử và tránh gửi offer lặp vô hạn.</td>
+            <td class="col-nowrap"><span class="status-primary">Medium</span></td>
+            <td>Chốt 3 mức <span class="code-inline">high/medium/normal</span> (mặc định <span class="code-inline">normal</span>, chỉ <span class="code-inline">staff</span> nâng mức) và giới hạn tối đa 3 lần từ chối (tạm dừng gửi offer).</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+          <tr>
+            <td class="col-id">R-08</td>
+            <td class="col-nowrap">Ambiguous</td>
+            <td><strong>Cam kết KPI định lượng (Success Criteria):</strong> Các mục tiêu ban đầu chưa có con số đo lường cụ thể — là cam kết vận hành bắt buộc Stakeholder phê duyệt.</td>
+            <td class="col-nowrap"><span class="status-primary">Medium</span></td>
+            <td>Đã chốt Q11 với Ban vận hành: lấp đầy slot hủy ≥ 70%, thời gian phát offer ≤ 2 phút, giảm ≥ 50% thời gian điều phối thủ công.</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+          <tr>
+            <td class="col-id">R-09</td>
+            <td class="col-nowrap">NFR Gap</td>
+            <td><strong>Cam kết SLA hiệu năng, retry &amp; Audit Log:</strong> Ngưỡng thời gian phát offer, độ tin cậy gửi thông báo và truy vết sai sót là yêu cầu vận hành cần Stakeholder phê duyệt.</td>
+            <td class="col-nowrap"><span class="status-primary">Medium</span></td>
+            <td>Chốt SLA phát offer ≤ 2 phút, retry 3 lần/2 phút khi gửi lỗi (Q8) và bắt buộc lưu audit log mọi chuyển đổi trạng thái slot/offer.</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+          <tr>
+            <td class="col-id">R-10</td>
+            <td class="col-nowrap">Privacy &amp; Fairness</td>
+            <td><strong>Công bằng thuật toán và bảo mật dữ liệu y tế:</strong> Gửi đồng loạt gây bất lợi cho người lớn tuổi; lộ mức độ khẩn cấp vi phạm quyền riêng tư.</td>
+            <td class="col-nowrap"><span class="status-primary">Medium</span></td>
+            <td>Áp dụng Q5 &amp; Q10: gửi offer tuần tự, ẩn toàn bộ thông tin người khác trên giao diện bệnh nhân và giới hạn quyền xem mức khẩn cấp cho <span class="code-inline">staff</span>.</td>
+            <td class="col-nowrap">☑</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PHẦN 6: PRIORITIZED BACKLOG (MoSCoW — 14 US) -->
+  <section class="sec" id="prioritization">
+    <h2>Phân loại ưu tiên MoSCoW cho phiên bản MVP</h2>
+    <p class="measure">
+      Đánh giá 14 User Stories đơn mục tiêu theo 6 tiêu chí (Business Value, tính thiết yếu với luồng chính, phụ thuộc, rủi ro nếu bỏ qua, khả năng tái sử dụng API hiện có và độ phức tạp). Nhóm điều chỉnh nâng <span class="mono">US-07</span> và <span class="mono">US-08</span> lên <strong>Must Have</strong> để hỗ trợ vận hành tại quầy, đồng thời thiết lập <strong>quy trình thủ công thay thế bắt buộc cho BR#4</strong> khi tạm lùi tự động hóa <span class="mono">US-12</span> sang đợt kế tiếp.
+    </p>
+
+    <figure>
+      <p class="fig-title">7 User Stories mức Must Have tạo thành vòng lặp MVP khép kín; 4 Should Have gồm US-12 kèm quy trình thủ công tuân thủ BR#4</p>
+      <svg viewBox="0 0 680 340" width="100%" role="img" aria-label="Biểu đồ phân bổ 14 User Stories theo 4 mức ưu tiên MoSCoW">
+        <line x1="210" y1="40" x2="210" y2="274" stroke="#0B1526" stroke-width="1"/>
+        <line x1="210" y1="274" x2="630" y2="274" stroke="#0B1526" stroke-width="1.5"/>
+        <!-- Gridlines (0 to 7, step 60px) -->
+        <line x1="270" y1="40" x2="270" y2="274" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="330" y1="40" x2="330" y2="274" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="390" y1="40" x2="390" y2="274" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="450" y1="40" x2="450" y2="274" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="510" y1="40" x2="510" y2="274" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="570" y1="40" x2="570" y2="274" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="630" y1="40" x2="630" y2="274" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+
+        <!-- Must Have: 7 US -->
+        <text x="198" y="84" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#0B1526">Must Have (MVP)</text>
+        <rect x="210" y="62" width="420" height="32" fill="#0F766E"/>
+        <text x="220" y="83" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#FFFFFF">7 US: US-01,02,03,06,07*,08*,10</text>
+
+        <!-- Should Have: 4 US -->
+        <text x="198" y="142" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500" fill="#0B1526">Should Have</text>
+        <rect x="210" y="120" width="240" height="32" fill="#1D4ED8"/>
+        <text x="462" y="141" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1E40AF">4 US: US-04,05,09,12</text>
+
+        <!-- Could Have: 1 US -->
+        <text x="198" y="200" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500" fill="#0B1526">Could Have</text>
+        <rect x="210" y="178" width="60" height="32" fill="#64748B"/>
+        <text x="282" y="199" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#24344D">1 US: US-11 (Bác sĩ đổi lịch)</text>
+
+        <!-- Won't Have: 2 US -->
+        <text x="198" y="258" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="500" fill="#0B1526">Won't Have (Release 1)</text>
+        <rect x="210" y="236" width="120" height="32" fill="#B45309"/>
+        <text x="342" y="257" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#853D06">2 US: US-13, US-14 (Admin)</text>
+
+        <!-- X-axis ticks -->
+        <text x="210" y="298" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">0</text>
+        <text x="270" y="298" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">1</text>
+        <text x="330" y="298" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">2</text>
+        <text x="390" y="298" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">3</text>
+        <text x="450" y="298" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">4</text>
+        <text x="510" y="298" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">5</text>
+        <text x="570" y="298" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">6</text>
+        <text x="630" y="298" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#42546E">7</text>
+        <text x="420" y="324" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#42546E">Số lượng User Stories theo quyết định ưu tiên cuối cùng (*US-07, US-08 được nhóm nâng lên Must Have)</text>
+      </svg>
+      <figcaption>Đơn vị: số lượng User Stories (tổng 14 US đơn mục tiêu). Nguồn: Kết quả phê duyệt phạm vi MVP.</figcaption>
+    </figure>
+
+    <!-- TABLE 3 of 3 -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User Story</th>
+            <th>AI đề xuất</th>
+            <th>Human quyết định</th>
+            <th>Lý do đánh giá, điều chỉnh &amp; giải pháp thay thế (Workaround)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-id">US-01</td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td>Điểm khởi đầu bắt buộc để tạo dữ liệu danh sách chờ; toàn bộ luồng điều phối phụ thuộc vào US-01.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-02</td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td>Thiết yếu để phát đề xuất slot trống tới bệnh nhân trong ≤ 2 phút thay cho gọi điện thủ công (Q8, Q11).</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-03</td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td>Khép kín vòng lặp lấp đầy slot tự động (chấp nhận/từ chối/timeout 15 phút và hủy lịch cũ nguyên tử theo Q3, Q4, Q9).</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-06</td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td>Giải quyết trực tiếp pain point lớn nhất của nhân viên: tự động lọc và xếp hạng ứng viên theo Q1, Q5.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-07</td>
+            <td class="col-nowrap"><span class="status-primary">Should Have</span></td>
+            <td class="col-nowrap"><span class="status-open">Must Have (Điều chỉnh)</span></td>
+            <td><strong>Điều chỉnh của nhóm:</strong> Thực tế nhiều bệnh nhân lớn tuổi đăng ký qua quầy/điện thoại; cần có trong MVP để bảo đảm công bằng tiếp cận dịch vụ.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-08</td>
+            <td class="col-nowrap"><span class="status-primary">Should Have</span></td>
+            <td class="col-nowrap"><span class="status-open">Must Have (Điều chỉnh)</span></td>
+            <td><strong>Điều chỉnh của nhóm:</strong> Quy tắc Q1 ưu tiên theo mức độ khẩn cấp; nếu thiếu chức năng nhân viên gán nhãn <span class="code-inline">medium/high</span> thì Q1 không thể vận hành thực tế.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-10</td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td class="col-nowrap"><span class="status-ok">Must Have</span></td>
+            <td>Duy trì bước xác nhận lịch (<span class="code-inline">booked → confirmed</span>) theo BR#10, tái sử dụng trực tiếp API <span class="code-inline">POST /appointments/:id/confirm</span>.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-04</td>
+            <td class="col-nowrap"><span class="status-primary">Should Have</span></td>
+            <td class="col-nowrap"><span class="status-primary">Should Have</span></td>
+            <td>Cải thiện tính minh bạch cho bệnh nhân, không chặn luồng cốt lõi ở đợt ra mắt đầu tiên.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-05</td>
+            <td class="col-nowrap"><span class="status-primary">Should Have</span></td>
+            <td class="col-nowrap"><span class="status-primary">Should Have</span></td>
+            <td>Giúp giữ danh sách chờ sạch; trong MVP bệnh nhân có thể chọn "Từ chối" khi nhận offer hoặc nhờ nhân viên hủy.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-09</td>
+            <td class="col-nowrap"><span class="status-primary">Should Have</span></td>
+            <td class="col-nowrap"><span class="status-primary">Should Have</span></td>
+            <td>Màn hình giám sát trạng thái offer giúp xử lý lỗi gửi thông báo nhanh hơn; trong MVP ghi log và cảnh báo tối thiểu cho <span class="code-inline">staff</span>.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-12</td>
+            <td class="col-nowrap"><span class="status-primary">Should Have</span></td>
+            <td class="col-nowrap"><span class="status-primary">Should Have (Kèm Workaround BR#4)</span></td>
+            <td><strong>Quy trình thay thế bắt buộc trong MVP để không vi phạm BR#4:</strong> Do bác sĩ không đăng nhập (BR#12) và cần tích hợp kênh gửi ngoài (Q8), ngay khi nhân viên xác nhận lịch ở <span class="mono">US-10</span>, nhân viên gửi thông báo trực tiếp cho bác sĩ qua kênh nội bộ/điện thoại hiện hành; tự động hóa qua email/SMS triển khai ngay ở đợt tiếp theo.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-11</td>
+            <td class="col-nowrap"><span class="status-muted">Could Have</span></td>
+            <td class="col-nowrap"><span class="status-muted">Could Have</span></td>
+            <td>Xử lý hàng loạt khi bác sĩ đổi lịch có độ phức tạp cao; trong MVP nhân viên tạm sử dụng <span class="code-inline">PUT /slots/:id</span> kết hợp <span class="mono">US-07/US-08</span>.</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-13</td>
+            <td class="col-nowrap"><span class="status-open">Won't Have</span></td>
+            <td class="col-nowrap"><span class="status-open">Won't Have</span></td>
+            <td>Cần vai trò Admin mới (Q2); Release 1 dùng cấu hình tham số tĩnh (timeout 15/5 phút, tối đa 3 lần từ chối).</td>
+          </tr>
+          <tr>
+            <td class="col-id">US-14</td>
+            <td class="col-nowrap"><span class="status-open">Won't Have</span></td>
+            <td class="col-nowrap"><span class="status-open">Won't Have</span></td>
+            <td>Phân hệ báo cáo BI lùi sang Release 2; trong Release 1 trích xuất số liệu KPI (Q11) định kỳ từ cơ sở dữ liệu PostgreSQL.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-sub cols-2">
+      <div>
+        <h3>Đóng gói 6 tệp Markdown cho Activity 2 (Context Engineering)</h3>
+        <p>
+          Bên cạnh báo cáo HTML này dành cho trình bày, toàn bộ nội dung đã được chuẩn hóa thành 6 tệp Markdown thuần (<span class="code-inline">BusinessProblem.md</span>, <span class="code-inline">BusinessRules.md</span>, <span class="code-inline">UserStories.md</span>, <span class="code-inline">AcceptanceCriteria.md</span>, <span class="code-inline">RequirementReview.md</span>, <span class="code-inline">PrioritizedBacklog.md</span>) không chứa mã CSS/SVG để AI truy xuất ngữ cảnh chính xác trong giai đoạn thiết kế kiến trúc.
+        </p>
+      </div>
+      <div>
+        <h3>Phân định trách nhiệm Human–AI trong Activity 1</h3>
+        <p>
+          AI hỗ trợ tổng hợp bối cảnh, phát hiện khoảng trống, tách User Stories đơn mục tiêu và viết kịch bản kiểm thử biên. Con người trực tiếp chốt 12 quyết định nghiệp vụ (<span class="mono">Q1–Q12</span>), phê duyệt 10/10 hạng mục Review (kể cả KPI và SLA), nâng <span class="mono">US-07/US-08</span> vào MVP và thiết lập quy trình thay thế bảo toàn BR#4 cho <span class="mono">US-12</span>.
+        </p>
+      </div>
+    </div>
+
+    <blockquote class="pull">
+      “AI hỗ trợ khám phá và cấu trúc yêu cầu — Human xác nhận ý định nghiệp vụ và chịu trách nhiệm phê duyệt yêu cầu.”
+      <footer>Nguyên tắc hợp tác Human–AI trong Requirement Engineering cho MedBook.</footer>
+    </blockquote>
+  </section>
+
+  <!-- FULL-BLEED BAND: Executive 5-Minute Presentation Slide Summary -->
+  <section class="full-band" id="presentation-summary">
+    <h2>Tóm tắt trình bày trong 5 phút (Executive One-Slide Summary)</h2>
+    <p class="measure">
+      Tổng hợp 5 trụ cột kết quả của Activity 1 sau khi chốt đầy đủ quyết định nghiệp vụ, sẵn sàng báo cáo trực tiếp và bàn giao 6 tệp Markdown sang Activity 2.
+    </p>
+
+    <div class="slide-grid">
+      <div class="slide-col">
+        <h3>1. Business Problem</h3>
+        <ul>
+          <li><strong>Business Goal:</strong> Tự động ghép bệnh nhân chờ vào slot trống, đạt lấp đầy ≥ 70%, phát đề xuất ≤ 2 phút, giảm ≥ 50% thao tác thủ công.</li>
+          <li><strong>2 Pain Points trọng yếu:</strong> (1) Slot trống bị lãng phí trong khi bệnh nhân chờ lâu; (2) Nhân viên quá tải, dễ sai sót khi rà soát và gọi điện thủ công.</li>
+          <li><strong>Stakeholders:</strong> Patient, Medical Staff, Doctor, Admin.</li>
+        </ul>
+      </div>
+      <div class="slide-col">
+        <h3>2. Requirement Clarification</h3>
+        <ul>
+          <li><strong>3 quyết định quan trọng nhất:</strong> Q3/Q12 (mở rộng BR#6 cho nhận offer, giữ BR#10 staff duyệt), Q4 (timeout 15/5 phút), Q7 (thêm trạng thái <span class="code-inline">reserved</span> có TTL).</li>
+          <li><strong>Trạng thái Log:</strong> Đã chốt 12/12 câu hỏi (<span class="mono">Q1–Q12</span>), không còn điểm treo chặn Activity 2.</li>
+        </ul>
+      </div>
+      <div class="slide-col">
+        <h3>3. Requirement Package</h3>
+        <ul>
+          <li><strong>14 US đơn mục tiêu</strong> (tách rạch ròi mọi hành động). 3 US cốt lõi: <span class="mono">US-01</span>, <span class="mono">US-06</span>, <span class="mono">US-03</span>.</li>
+          <li><strong>AC minh họa (US-03):</strong> 5 kịch bản định lượng (HTTP 201/403/409/410, timeout 15/5 phút, transaction hủy lịch cũ nguyên tử).</li>
+        </ul>
+      </div>
+      <div class="slide-col">
+        <h3>4. Requirement Review</h3>
+        <ul>
+          <li><strong>3 Gap lớn nhất:</strong> R-01 (BR#6 &amp; BR#10), R-03 (thiếu <span class="code-inline">reserved</span> trên <span class="code-inline">slots</span>), R-05 (race condition &amp; lỗi gửi thông báo).</li>
+          <li><strong>Phê duyệt Human:</strong> 10/10 mục (gồm cả KPI R-08 và SLA/Audit R-09) đã được Stakeholder chốt phương án xử lý.</li>
+        </ul>
+      </div>
+      <div class="slide-col">
+        <h3>5. Prioritized Backlog</h3>
+        <ul>
+          <li><strong>Must Have (7 US):</strong> <span class="mono">US-01, 02, 03, 06, 07, 08, 10</span>.</li>
+          <li><strong>Điều chỉnh của nhóm:</strong> Nâng <span class="mono">US-07</span> &amp; <span class="mono">US-08</span> lên Must Have để vận hành tại quầy và thực thi Q1; gắn workaround thủ công bắt buộc cho <span class="mono">US-12</span> để tuân thủ BR#4.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

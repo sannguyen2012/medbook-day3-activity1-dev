@@ -87,7 +87,18 @@ async function confirmBooked(id) {
   return rows[0] || null;
 }
 
+async function findById(id) {
+  const rows = await query(
+    `select id, patient_id as "patientId", slot_id as "slotId", status
+     from appointments
+     where id = $1`,
+    [id],
+  );
+  return rows[0] || null;
+}
+
 module.exports = {
+  findById,
   appointmentSelect,
   findDetailedById,
   listByPatient,
